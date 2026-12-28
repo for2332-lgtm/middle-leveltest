@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>산본 오아시스 영어학원 · 입학 레벨테스트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F4EE;--paper:#FFFDF8;--ink:#1A1612;--ink2:#3D3830;--ink3:#7A7368;
+  --gold:#9A6F2E;--gold2:#C49A4A;--gold-light:#F5EDD9;
+  --teal:#1A7A6E;--red:#B03A2E;--amber:#C47A1A;
+  --border:#E8DFC8;--shadow:rgba(26,22,18,0.08);
+}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 10% 0%,rgba(154,111,46,0.06) 0%,transparent 50%),radial-gradient(ellipse 60% 40% at 90% 100%,rgba(26,122,110,0.04) 0%,transparent 50%);pointer-events:none;z-index:0}
+.screen{display:none;position:relative;z-index:1}
+.screen.active{display:flex}
+
+/* INTRO */
+#screen-intro{min-height:100vh;align-items:center;justify-content:center;padding:24px;animation:fadeUp .5s ease}
+.intro-box{width:100%;max-width:400px;background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:48px 40px;box-shadow:0 2px 4px var(--shadow),0 12px 40px var(--shadow);position:relative}
+.intro-box::before{content:'';position:absolute;top:8px;left:8px;right:8px;bottom:8px;border:1px solid var(--border);border-radius:2px;pointer-events:none}
+.logo-area{text-align:center;margin-bottom:28px}
+.logo-emblem{font-size:30px;margin-bottom:10px}
+.logo-kr{font-family:'Noto Serif KR',serif;font-size:11px;color:var(--gold);letter-spacing:4px;margin-bottom:3px}
+.logo-en{font-size:9px;color:var(--ink3);letter-spacing:5px;text-transform:uppercase}
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.intro-title{font-family:'DM Serif Display',serif;font-size:34px;color:var(--ink);text-align:center;line-height:1.2;margin-bottom:6px}
+.intro-sub{text-align:center;color:var(--ink3);font-size:12px;line-height:1.9;margin-bottom:28px;font-weight:300}
+.input-label{color:var(--ink3);font-size:10px;letter-spacing:3px;text-transform:uppercase;display:block;margin-bottom:8px}
+.name-input{width:100%;padding:13px 16px;border-radius:3px;background:var(--bg);border:1px solid var(--border);color:var(--ink);font-size:16px;font-family:inherit;outline:none;transition:border-color .2s;margin-bottom:16px}
+.name-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(154,111,46,0.1);background:var(--paper)}
+.name-input::placeholder{color:#C4B89A}
+.btn-start{width:100%;padding:15px;border-radius:3px;border:none;background:var(--ink);color:var(--gold-light);font-size:14px;font-weight:700;font-family:'Noto Serif KR',serif;cursor:pointer;letter-spacing:2px;transition:all .2s}
+.btn-start:not(:disabled):hover{background:var(--gold);color:var(--paper)}
+.btn-start:disabled{background:#C4B89A;color:#F7F4EE;cursor:not-allowed}
+.stat-row{display:flex;gap:8px;margin-top:18px}
+.stat-box{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:12px 8px;text-align:center}
+.stat-num{font-family:'DM Serif Display',serif;color:var(--gold);font-size:22px}
+.stat-name{color:var(--ink3);font-size:10px;margin-top:2px;letter-spacing:1px}
+
+/* TEST */
+#screen-test{min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.test-wrap{width:100%;max-width:580px}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.section-badge{display:inline-flex;align-items:center;padding:3px 12px;border-radius:2px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:var(--ink);color:var(--gold-light)}
+.progress-meta{display:flex;align-items:center;gap:10px}
+.progress-count{color:var(--ink3);font-size:12px}
+.progress-pct{font-family:'DM Serif Display',serif;color:var(--gold);font-size:14px}
+.progress-bar-bg{height:2px;background:var(--border);margin-bottom:20px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s ease}
+.question-card{background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:36px 32px;box-shadow:0 2px 4px var(--shadow),0 8px 24px var(--shadow);position:relative;transition:opacity .2s}
+.question-card::before{content:'';position:absolute;top:6px;left:6px;right:6px;bottom:6px;border:1px solid rgba(212,176,122,0.2);border-radius:2px;pointer-events:none}
+.question-card.fade{opacity:0.15}
+.q-num{color:var(--gold2);font-size:10px;letter-spacing:3px;margin-bottom:16px}
+.q-vocab{font-family:'DM Serif Display',serif;color:var(--ink);font-size:44px;letter-spacing:2px;margin-bottom:28px;border-bottom:1px solid var(--border);padding-bottom:18px}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt-btn{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--ink2);font-size:14px;font-family:inherit;cursor:pointer;text-align:left;transition:all .15s;line-height:1.5}
+.opt-btn:hover:not(.locked){border-color:var(--gold);background:var(--gold-light);color:var(--ink)}
+.opt-btn.correct{border-color:var(--teal)!important;background:rgba(26,122,110,0.08)!important;color:var(--teal)!important;font-weight:700}
+.opt-btn.wrong{border-color:var(--red)!important;background:rgba(176,58,46,0.06)!important;color:var(--red)!important}
+.opt-badge{min-width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink3);flex-shrink:0;transition:all .15s}
+.opt-btn:hover:not(.locked) .opt-badge{background:var(--gold);color:#fff}
+
+/* PASSWORD */
+#screen-password{min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--bg);animation:fadeUp .4s ease}
+.pw-box{width:100%;max-width:340px;background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:44px 32px;box-shadow:0 2px 4px var(--shadow),0 12px 40px var(--shadow);position:relative;text-align:center}
+.pw-box::before{content:'';position:absolute;top:8px;left:8px;right:8px;bottom:8px;border:1px solid var(--border);border-radius:2px;pointer-events:none}
+.pw-dots{display:flex;justify-content:center;gap:14px;margin:24px 0 28px}
+.pw-dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:all .2s}
+.pw-dot.filled{background:var(--ink);border-color:var(--ink)}
+.pw-dot.error{background:var(--red);border-color:var(--red)}
+.num-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;max-width:220px;margin:0 auto}
+.num-btn{padding:15px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:19px;font-family:'DM Serif Display',serif;cursor:pointer;transition:all .15s}
+.num-btn:hover{background:var(--gold-light);border-color:var(--gold)}
+.num-btn:active{background:var(--gold);color:var(--paper);transform:scale(.96)}
+.num-btn.del{font-size:16px;color:var(--ink3)}
+.num-btn.empty{background:transparent;border:none;cursor:default}
+
+/* RESULT */
+#screen-result{min-height:100vh;flex-direction:column;align-items:center;padding:36px 20px;background:var(--bg);animation:fadeUp .5s ease}
+.result-wrap{width:100%;max-width:600px}
+.result-header{text-align:center;margin-bottom:14px;padding:24px;background:var(--paper);border:1px solid var(--border);border-radius:4px;box-shadow:0 2px 4px var(--shadow);position:relative}
+.result-header::before{content:'';position:absolute;top:6px;left:6px;right:6px;bottom:6px;border:1px solid rgba(212,176,122,0.2);border-radius:2px;pointer-events:none}
+.result-meta{color:var(--gold2);font-size:10px;letter-spacing:3px;margin-bottom:6px}
+.result-name{font-family:'DM Serif Display',serif;color:var(--ink);font-size:26px}
+.grade-card{background:var(--paper);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:4px;padding:22px;margin-bottom:12px;box-shadow:0 2px 4px var(--shadow)}
+.grade-row{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.grade-letter{font-family:'DM Serif Display',serif;font-size:52px;line-height:1}
+.grade-label{font-size:13px;font-weight:700;margin-bottom:2px}
+.grade-desc-sm{color:var(--ink3);font-size:12px}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.score-cell{background:var(--paper);padding:12px;text-align:center}
+.score-num{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink)}
+.score-num span{font-size:10px;color:var(--ink3);font-family:'Noto Sans KR',sans-serif}
+.score-label{color:var(--ink3);font-size:10px;margin-top:2px;letter-spacing:1px}
+.tier-bar{padding:10px 14px;border-radius:3px;display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:var(--bg)}
+.tier-label{font-size:10px;color:var(--ink3);letter-spacing:2px;flex-shrink:0}
+.tier-val{font-family:'DM Serif Display',serif;font-size:17px;flex-shrink:0}
+.tier-desc{font-size:11px;color:var(--ink3)}
+.radar-card{background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px var(--shadow);margin-bottom:12px}
+.wrong-card{background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:20px;margin-bottom:12px;box-shadow:0 2px 4px var(--shadow)}
+.wrong-title{font-family:'Noto Serif KR',serif;color:var(--ink);font-size:13px;font-weight:700;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);letter-spacing:1px}
+.wrong-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(232,223,200,0.5)}
+.wrong-word{font-family:'DM Serif Display',serif;color:var(--ink);font-size:17px}
+.wrong-ans{color:var(--teal);font-size:12px;font-weight:500;margin-left:auto;flex-shrink:0}
+.btn-restart{width:100%;padding:14px;border-radius:3px;border:1px solid var(--border);background:transparent;color:var(--ink3);font-size:13px;font-weight:500;font-family:'Noto Serif KR',serif;cursor:pointer;transition:all .2s;letter-spacing:2px}
+.btn-restart:hover{background:var(--ink);color:var(--gold-light);border-color:var(--ink)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s ease}
+/* ===== CHAPTER 2 (어법·서술형) ===== */
+#screen-ch2{display:none}
+#screen-ch2.active{display:block;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 110px}
+.ch2-wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.ch2-top{text-align:center;padding:30px 16px 10px}
+.ch2-badge{font-family:'Noto Serif KR',serif;font-size:11px;letter-spacing:4px;color:var(--gold)}
+.ch2-ttl{font-family:'DM Serif Display',serif;font-size:28px;color:var(--ink);margin:4px 0 2px}
+.ch2-sub{color:var(--ink3);font-size:13px}
+.ch2-sectitle{font-family:'Noto Serif KR',serif;font-weight:700;color:var(--ink);font-size:18px;margin:24px 4px 2px;padding-top:12px;border-top:1px solid var(--border)}
+.ch2-secdesc{color:var(--ink3);font-size:12.5px;margin:4px 4px 8px;line-height:1.7}
+.ch2-card{background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:16px 16px 14px;margin:12px 0;box-shadow:0 1px 3px var(--shadow)}
+.ch2-qhead{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.ch2-qnum{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.ch2-qask{font-weight:700;color:var(--ink);font-size:15px;padding-top:3px}
+.ch2-passage{background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:12px 13px;margin:8px 0 12px;font-size:14.5px;line-height:2.05;color:var(--ink2);text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto}
+.ch2-preplbl{font-size:12.5px;color:var(--gold);font-weight:700;margin:10px 2px 4px}
+.ch2-bank.ch2-prep{margin-top:2px}
+.ch2-mk{font-size:.72em;font-weight:700;color:var(--gold);vertical-align:.34em;margin:0 1px}
+.ch2-blank{color:var(--gold);font-weight:700;letter-spacing:.5px}
+.ch2-ul{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold2);font-weight:600;color:var(--ink)}
+.ch2-opts{display:flex;flex-direction:column;gap:7px}
+.ch2-opt{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--border);border-radius:3px;cursor:pointer;background:var(--paper);font-size:15px;color:var(--ink2)}
+.ch2-opt .omk{flex:none;width:23px;height:23px;border-radius:50%;border:1.3px solid var(--border);color:var(--ink3);font-size:12.5px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.ch2-opt.sel{border-color:var(--gold);background:var(--gold-light)}
+.ch2-opt.sel .omk{background:var(--gold);color:#fff;border-color:var(--gold)}
+.ch2-graded .ch2-opt{cursor:default}
+.ch2-opt.correct{border-color:var(--teal);background:rgba(26,122,110,.08)}
+.ch2-opt.correct .omk{background:var(--teal);color:#fff;border-color:var(--teal)}
+.ch2-opt.wrong{border-color:var(--red);background:rgba(176,58,46,.07)}
+.ch2-opt.wrong .omk{background:var(--red);color:#fff;border-color:var(--red)}
+.ch2-expl{display:none;margin-top:11px;border-top:1px dashed var(--border);padding-top:10px;font-size:13px;color:var(--ink2);line-height:1.85}
+.ch2-graded .ch2-expl{display:block}
+.ch2-verdict{font-weight:700;margin-bottom:5px}
+.ch2-v-ok{color:var(--teal)} .ch2-v-no{color:var(--red)}
+.ch2-tag{display:inline-block;background:var(--ink);color:#fff;border-radius:3px;padding:1px 8px;font-size:11px;margin-bottom:5px}
+.ch2-expl p{margin:4px 0}
+.ch2-star{color:var(--gold);font-weight:700}
+.ch2-ko{font-weight:700;color:var(--ink);margin:2px 0 8px;font-size:15px}
+.ch2-cond{font-size:12.5px;color:var(--ink3);background:var(--bg);border-radius:3px;padding:6px 10px;margin:6px 0}
+.ch2-bank{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.ch2-tok{padding:7px 12px;border:1px solid var(--gold2);border-radius:3px;background:var(--paper);cursor:pointer;font-size:15px;color:var(--ink2);user-select:none}
+.ch2-tok.used{opacity:.3;pointer-events:none}
+.ch2-line{min-height:48px;border:1px dashed var(--gold2);border-radius:3px;padding:9px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;background:var(--bg)}
+.ch2-line:empty::before{content:"↓ 위 단어를 탭하면 여기에 놓여요";color:#B9A878;font-size:12px}
+.ch2-placed{padding:6px 11px;border:1px solid var(--gold);border-radius:3px;background:var(--paper);font-weight:600;font-size:15px;color:var(--ink);cursor:pointer;user-select:none;touch-action:none}
+.ch2-placed.changed{background:var(--gold-light)}
+.ch2-hold{font-size:12px;color:var(--gold);margin:8px 2px 0;background:var(--gold-light);border-radius:3px;padding:6px 10px;line-height:1.6}
+.ch2-mini{margin-top:9px}
+.ch2-mini button{font-size:12.5px;border:1px solid var(--border);background:var(--paper);color:var(--gold);border-radius:3px;padding:6px 11px;cursor:pointer}
+.ch2-ans{margin-top:11px;font-weight:600;font-size:14.5px;color:var(--ink);background:rgba(26,122,110,.08);border:1px solid rgba(26,122,110,.3);border-radius:3px;padding:8px 11px;display:none}
+.ch2-graded .ch2-ans{display:block}
+.ch2-ans .lbl{font-size:11px;color:var(--teal);font-weight:700;display:block;margin-bottom:2px}
+.ch2-tovl{position:fixed;inset:0;z-index:59;display:none}.ch2-tovl.show{display:block}
+.ch2-tmenu{position:fixed;z-index:60;background:var(--paper);border:1px solid var(--gold);border-radius:4px;box-shadow:0 8px 24px var(--shadow);padding:8px;display:none;max-width:280px}
+.ch2-tmenu.show{display:block}
+.ch2-tt{font-size:11px;color:var(--gold);font-weight:700;margin:0 4px 6px}
+.ch2-vwrap{display:flex;flex-wrap:wrap;gap:6px}
+.ch2-v{padding:6px 11px;border:1px solid var(--border);border-radius:3px;background:var(--paper);cursor:pointer;font-weight:600;font-size:14.5px;color:var(--ink2)}
+.ch2-v.cur{border-color:var(--gold);background:var(--gold-light)}
+.ch2-rm{margin-top:8px;width:100%;border:1px solid rgba(176,58,46,.3);background:rgba(176,58,46,.06);color:var(--red);border-radius:3px;padding:6px;font-size:12px;cursor:pointer}
+.ch2-bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--border);padding:11px 16px calc(11px + env(safe-area-inset-bottom));z-index:30}
+.ch2-bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.ch2-prog{flex:1;font-size:12.5px;color:var(--ink3)}.ch2-prog b{color:var(--gold)}
+.ch2-submit{font-weight:700;border:none;border-radius:3px;padding:11px 20px;font-size:14.5px;cursor:pointer;background:var(--gold);color:#fff}
+.ch2-submit:disabled{opacity:.5}
+.ch2-summary{display:none;background:var(--paper);border:1px solid var(--gold);border-radius:4px;padding:22px 18px;margin:14px 0;text-align:center}
+.ch2-summary.show{display:block}
+.ch2-summary .s-ttl{font-family:'DM Serif Display',serif;font-size:23px;color:var(--ink)}
+.ch2-summary .s-nm{color:var(--ink3);font-size:13px;margin-top:4px}
+.ch2-summary .s-lbl{color:var(--gold);font-size:11px;letter-spacing:1.5px;font-weight:700;margin-top:14px}
+.ch2-summary .s-big{font-family:'DM Serif Display',serif;font-size:36px;color:var(--gold);margin-top:2px}
+.ch2-summary .s-line{color:var(--ink2);font-size:14px;margin-top:8px}
+.ch2-summary .s-reset{margin-top:18px;border:1px solid var(--border);background:var(--bg);color:var(--ink2);border-radius:3px;padding:10px 22px;font-size:13px;cursor:pointer}
+.ch2-toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88%;text-align:center}
+.ch2-toast.show{opacity:.95}
+
+</style>
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0C0C0E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="레벨테스트">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-box">
+    <div class="logo-area">
+      <div class="logo-emblem">🎓</div>
+      <div class="logo-kr">산본 오아시스 영어학원</div>
+      <div class="logo-en">Sanbon Oasis English Academy</div>
+    </div>
+    <div class="divider"><span style="color:var(--gold2);font-size:8px">◆</span></div>
+    <div class="intro-title">입학 레벨테스트</div>
+    <div class="intro-sub">중등부 · 중2·중3 대상<br>어휘 100문항 · 약 60분 소요<br>잘 보지 못해도 괜찮아요. 최선을 다해보세요 :)</div>
+    <label class="input-label">학생 이름</label>
+    <input id="name-input" class="name-input" type="text" placeholder="이름을 입력하세요" maxlength="20">
+    <button id="btn-start" class="btn-start" disabled>테 스 트 시 작</button>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num">100</div><div class="stat-name">어휘</div></div>
+      <div class="stat-box"><div class="stat-num">4지</div><div class="stat-name">선다형</div></div>
+      <div class="stat-box"><div class="stat-num">60<span style="font-size:12px;font-family:'Noto Sans KR'">분</span></div><div class="stat-name">소요</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TEST -->
+<div id="screen-test" class="screen">
+  <div class="test-wrap">
+    <div class="progress-header">
+      <span class="section-badge">어휘</span>
+      <div class="progress-meta">
+        <span id="student-name-display" style="color:var(--ink3);font-size:12px"></span>
+        <span id="progress-count" class="progress-count">1 / 100</span>
+        <span id="progress-pct" class="progress-pct">0%</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div id="progress-fill" class="progress-bar-fill" style="width:0%"></div></div>
+    <div id="question-card" class="question-card">
+      <div id="q-num" class="q-num">Q · 001</div>
+      <div id="q-text" class="q-vocab"></div>
+      <div id="options" class="options"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAPTER 2 : 어법 + 서술형 -->
+<div id="screen-ch2" class="screen">
+  <div class="ch2-wrap">
+    <div class="ch2-top">
+      <div class="ch2-badge">CHAPTER 2</div>
+      <div class="ch2-ttl">Grammar · Writing</div>
+      <div class="ch2-sub">어법 8문항 + 서술형 4문항 · 자동 채점</div>
+    </div>
+    <div id="ch2-summary" class="ch2-summary"></div>
+    <div id="ch2-quiz"></div>
+  </div>
+  <div class="ch2-bar">
+    <div class="ch2-bar-in">
+      <div class="ch2-prog">진행 <b><span id="ch2-done">0</span>/<span id="ch2-total">0</span></b> · 다 풀면 선생님께 제출하세요</div>
+      <button class="ch2-submit" id="ch2-submitBtn" onclick="ch2Submit()">제출 / 채점</button>
+    </div>
+  </div>
+  <div class="ch2-tovl" id="ch2-tovl" onclick="ch2closeT()"></div>
+  <div class="ch2-tmenu" id="ch2-tmenu"><div class="ch2-tt">알맞은 형태로 바꾸거나 단어를 추가하세요</div><div class="ch2-vwrap" id="ch2-tvwrap"></div><button class="ch2-rm" id="ch2-trm">이 단어 빼기</button></div>
+  <div class="ch2-toast" id="ch2-toast"></div>
+</div>
+
+<!-- PASSWORD -->
+<div id="screen-password" class="screen">
+  <div class="pw-box">
+    <div style="font-size:26px;margin-bottom:12px">🔒</div>
+    <div style="font-family:'Noto Serif KR',serif;font-size:11px;color:var(--gold);letter-spacing:4px;margin-bottom:8px">결과 확인</div>
+    <div style="font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);margin-bottom:6px">비밀번호 입력</div>
+    <div style="color:var(--ink3);font-size:12px;line-height:1.8">선생님께 비밀번호를 받아 입력하세요</div>
+    <div class="pw-dots" id="pw-dots">
+      <div class="pw-dot"></div><div class="pw-dot"></div>
+      <div class="pw-dot"></div><div class="pw-dot"></div>
+    </div>
+    <div class="num-grid">
+      <button class="num-btn" onclick="pwIn(1)">1</button>
+      <button class="num-btn" onclick="pwIn(2)">2</button>
+      <button class="num-btn" onclick="pwIn(3)">3</button>
+      <button class="num-btn" onclick="pwIn(4)">4</button>
+      <button class="num-btn" onclick="pwIn(5)">5</button>
+      <button class="num-btn" onclick="pwIn(6)">6</button>
+      <button class="num-btn" onclick="pwIn(7)">7</button>
+      <button class="num-btn" onclick="pwIn(8)">8</button>
+      <button class="num-btn" onclick="pwIn(9)">9</button>
+      <button class="num-btn del" onclick="pwDel()">⌫</button>
+      <button class="num-btn" onclick="pwIn(0)">0</button>
+      <button class="num-btn empty"></button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-wrap">
+    <div class="result-header">
+      <div class="result-meta">산본 오아시스 영어학원 · 레벨테스트 결과</div>
+      <div id="result-name" class="result-name"></div>
+    </div>
+    <div id="grade-card" class="grade-card"></div>
+    <div class="radar-card"><canvas id="radar-canvas" width="220" height="220"></canvas></div>
+    <div id="wrong-list" class="wrong-card"></div>
+    <button class="btn-restart" onclick="restart()">↺ &nbsp; 다시 시작</button>
+  </div>
+</div>
+
+<script>
+const Q=[
+  {id:1,q:"consider",o:["계속해서 잇따르다","약한","고려하다","속력"],a:2},
+  {id:2,q:"intensify",o:["세게하다","경우","기념일","흘끗 봄"],a:0},
+  {id:3,q:"impress",o:["깊은 인상을 주다","훈육하다","작은 사건","문학의"],a:0},
+  {id:4,q:"distinguish",o:["노력","선호하다","납치하다","구별하다"],a:3},
+  {id:5,q:"industrial",o:["산업의","갈채","역겨운","고통을 겪다"],a:0},
+  {id:6,q:"offer",o:["경영간부","제의하다","화나게 하다","담그다"],a:1},
+  {id:7,q:"require",o:["매달다","전망","필요로 하다","다 써버리다"],a:2},
+  {id:8,q:"opportunity",o:["방대함","고수하다","좋은기회","~을 능가하다"],a:2},
+  {id:9,q:"produce",o:["기근","생산하다","비어있는","사막"],a:1},
+  {id:10,q:"behave",o:["항해","행동하다","장관","발산하다"],a:1},
+  {id:11,q:"boost",o:["쓰레기","소중히 하다","훈육하다","밀어 올리다"],a:3},
+  {id:12,q:"community",o:["상대","공동체","열정적인","옹호자"],a:1},
+  {id:13,q:"realize",o:["왕위","깨닫다","제분소","대야"],a:1},
+  {id:14,q:"tend",o:["~하는 경향이 있다","공급하다","범위","~하지 않는"],a:0},
+  {id:15,q:"meditate",o:["친밀한","묵상하다","순진한","불안"],a:1},
+  {id:16,q:"simplify",o:["힐끗 보기","단순화하다","경영간부","제거하다"],a:1},
+  {id:17,q:"vary",o:["승인하다","변하다","모조","겁 많은"],a:1},
+  {id:18,q:"affect",o:["물속에 잠기게 하다","초과","번영하다","영향을 미치다"],a:3},
+  {id:19,q:"activate",o:["근본적인","질문지","작동시키다","승무원"],a:2},
+  {id:20,q:"differentiate",o:["진짜의","심사숙고하다","구분하다","기계류"],a:2},
+  {id:21,q:"solution",o:["음모","해결","더미","인정하다"],a:1},
+  {id:22,q:"generate",o:["적당한","발생시키다","거대한","두근거리다"],a:1},
+  {id:23,q:"increase",o:["양립할 수 있는","추천하다","오도하는","증가"],a:3},
+  {id:24,q:"contemplate",o:["뽑다","끄덕이다","영속하는","심사숙고하다"],a:3},
+  {id:25,q:"govern",o:["지구의","통치하다","규칙적인","전부의"],a:1},
+  {id:26,q:"contact",o:["접촉","감각이 없는","발산하다","고통"],a:0},
+  {id:27,q:"consume",o:["법률을 제정하다","명백한","녹이다","소비하다"],a:3},
+  {id:28,q:"physical",o:["즉석에서 하다","가능성이 있는","기질","신체의"],a:3},
+  {id:29,q:"remedy",o:["위원회","끊임없는","구제책","썩다"],a:2},
+  {id:30,q:"observe",o:["졸업하다","관찰하다","습격","모순되다"],a:1},
+  {id:31,q:"determine",o:["토하다","결정하다","촉진하다","담그다"],a:1},
+  {id:32,q:"force",o:["힘","고립시키다","분명히 하다","상품 진열대"],a:0},
+  {id:33,q:"advertise",o:["광고하다","반란을 일으키다","병","전속력으로 달리다"],a:0},
+  {id:34,q:"achieve",o:["주장","외치다","호화로운","이루다"],a:3},
+  {id:35,q:"reflect",o:["통과","떠돌아다니다","분리된","반사하다"],a:3},
+  {id:36,q:"fulfill",o:["장애","실행하다","~을 면밀히 조사하다","극지의"],a:1},
+  {id:37,q:"personal",o:["싹이 돋다","제거하다","개인적인","운명"],a:2},
+  {id:38,q:"attain",o:["하수","달성하다","조절하다","끼워 넣다"],a:1},
+  {id:39,q:"approach",o:["침입하다","의사소통하다","시대","~에 접근하다"],a:3},
+  {id:40,q:"accomplish",o:["위엄 있는","짜증나게 하다","소유하다","성취하다"],a:3},
+  {id:41,q:"regard",o:["굴러 떨어지다","심부름","눈부시게 하다","~으로 여기다"],a:3},
+  {id:42,q:"promise",o:["약속","벗어나다","그럴듯한","(가치/중요성이)~보다 크다"],a:0},
+  {id:43,q:"expect",o:["이국적인","육중한","허락하다","기대하다"],a:3},
+  {id:44,q:"anticipate",o:["진공의","개별의","예상하다","확대하다"],a:2},
+  {id:45,q:"adopt",o:["얼다","의류","채택하다","경영간부"],a:2},
+  {id:46,q:"relative",o:["정직한","맹세하다","친척","미덕"],a:2},
+  {id:47,q:"volunteer",o:["만족시키다","얻다","학기","자원봉사자"],a:3},
+  {id:48,q:"attention",o:["역병","조사","경험적인","주의"],a:3},
+  {id:49,q:"occur",o:["방식","발생하다","갈채","이상한"],a:1},
+  {id:50,q:"equate",o:["희미한","등식화하다","꽃봉오리","살충제"],a:1},
+  {id:51,q:"implement",o:["빠지다","잠시 중지하다","현저한","도구"],a:3},
+  {id:52,q:"global",o:["조정하다","지구의","(접촉)전염","이용할 수 있는"],a:1},
+  {id:53,q:"perform",o:["사투리","혈기왕성한","공연하다","~이 되게하다"],a:2},
+  {id:54,q:"imagine",o:["기부하다","세게하다","상상하다","설립하다"],a:2},
+  {id:55,q:"describe",o:["격노","묘사하다","떠돌아다니다","휴대 할 수 있는"],a:1},
+  {id:56,q:"convey",o:["반응하다","모방하다","예언","운반하다"],a:3},
+  {id:57,q:"communicate",o:["협력하다","재간있는","방해하다","의사소통하다"],a:3},
+  {id:58,q:"frustrate",o:["수술을 받다","좌절시키다","번역하다","하수"],a:1},
+  {id:59,q:"individual",o:["한 모금","자랑하다","개별의","외상치료의"],a:2},
+  {id:60,q:"indifferent",o:["굽다","왕위","문자 그대로의","무관심한"],a:3},
+  {id:61,q:"notice",o:["느슨한","동정","주목하다","촉진하다"],a:2},
+  {id:62,q:"survive",o:["영속하는","살아남다","동등한","빨다"],a:1},
+  {id:63,q:"immediate",o:["불필요한","즉시의","구체적인","기념비"],a:1},
+  {id:64,q:"visualize",o:["능력 있는","감염시키다","의심하는","마음에 떠오르게 하다"],a:3},
+  {id:65,q:"ignore",o:["이해하다","대다수","의상","무시하다"],a:3},
+  {id:66,q:"prepare",o:["평형","기쁨","짐승의","준비하다"],a:3},
+  {id:67,q:"available",o:["물방울을 떨어뜨리다","친밀한","냄새를 맡다","이용할 수 있는"],a:3},
+  {id:68,q:"compose",o:["훔치다","민주주의","붙잡다","구성하다"],a:3},
+  {id:69,q:"benefit",o:["매달리다","혜택","확대하다","미묘한"],a:1},
+  {id:70,q:"encourage",o:["난파","격려하다","이상한","화물"],a:1},
+  {id:71,q:"concentrate",o:["집중하다","면역된","분배하다","종결하다"],a:0},
+  {id:72,q:"impact",o:["형벌","도구","충격","빈번한"],a:2},
+  {id:73,q:"proper",o:["논박하다","조직하다","감사하는","적합한"],a:3},
+  {id:74,q:"improve",o:["향상시키다","경계하는","연속적인","심부름"],a:0},
+  {id:75,q:"potential",o:["효율적인","보존하다","가능성이 있는","도박하다"],a:2},
+  {id:76,q:"participate",o:["가볍게 두드리다","뒤쫓다","광대한","참가하다"],a:3},
+  {id:77,q:"discourage",o:["범위","내려다보다","낙담시키다","수평의"],a:2},
+  {id:78,q:"advantage",o:["조언","질식시키다","기업체","유리한 점"],a:3},
+  {id:79,q:"temperature",o:["조각하다","탄원","온도","설득하여 ~시키다"],a:2},
+  {id:80,q:"prefer",o:["더 좋아하다","요리","돌다","폭로하다"],a:0},
+  {id:81,q:"enhance",o:["약화시키다","제한하다","큰 배","높이다"],a:3},
+  {id:82,q:"contain",o:["줄다","말의","함유하다","이야기하다"],a:2},
+  {id:83,q:"share",o:["이전의","활용하다","보존하다","함께 나누다"],a:3},
+  {id:84,q:"contrast",o:["운명","향수","요새","대조"],a:3},
+  {id:85,q:"regular",o:["호되게 꾸짖다","규칙적인","정당화하다","비어있는"],a:1},
+  {id:86,q:"include",o:["생각해내다","포함하다","실제의","중재하다"],a:1},
+  {id:87,q:"range",o:["동요시키다","총계의","휴양지","범위"],a:3},
+  {id:88,q:"incorporate",o:["울다","통합하다","제외하다","오도하는"],a:1},
+  {id:89,q:"alter",o:["유지하다","변하다","썩다","회전하다"],a:1},
+  {id:90,q:"involve",o:["관여하다","(유령이)출몰하다","기어가다","숨이 막히는 듯한"],a:0},
+  {id:91,q:"enrich",o:["풍요하게하다","군림","예상하다","도살"],a:0},
+  {id:92,q:"attempt",o:["역경","경멸","(도로를)포장하다","시도"],a:3},
+  {id:93,q:"merit",o:["감소시키다","공포의","장점","적당한"],a:2},
+  {id:94,q:"influence",o:["생생한","완고한","영향","문명화하다"],a:2},
+  {id:95,q:"eventually",o:["마침내","아담한","조상","문의하다"],a:0},
+  {id:96,q:"exclude",o:["애매한","제외하다","후원자","표면의"],a:1},
+  {id:97,q:"oppose",o:["설득하다","불모의","기질","반대하다"],a:3},
+  {id:98,q:"compare",o:["설교하다","비교하다","탄원","고용하다"],a:1},
+  {id:99,q:"secure",o:["인내","확보하다","노력","오랫동안 지속되는"],a:1},
+  {id:100,q:"absolute",o:["범위","탐험","절대적인","인체하다"],a:2},
+];
+
+const GRADES=[
+  {min:95,label:"A+",desc:"최상위권",color:"#9A6F2E"},
+  {min:85,label:"A", desc:"상위권",  color:"#1A7A6E"},
+  {min:75,label:"B+",desc:"중상위권",color:"#2563EB"},
+  {min:65,label:"B", desc:"중위권",  color:"#C47A1A"},
+  {min:0, label:"C", desc:"기초 보충 필요",color:"#B03A2E"},
+];
+
+const PW = '2332';
+let cur=0, ans={}, sname='', locked=false, pwVal='';
+
+// ── INTRO ──
+const ni=document.getElementById('name-input');
+const bs=document.getElementById('btn-start');
+ni.addEventListener('input',()=>{bs.disabled=!ni.value.trim()});
+ni.addEventListener('keydown',e=>{if(e.key==='Enter'&&ni.value.trim())startTest()});
+bs.addEventListener('click',startTest);
+
+function startTest(){
+  sname=ni.value.trim();
+  if(!sname)return;
+  cur=0; ans={}; locked=false;
+  document.getElementById('student-name-display').textContent=sname;
+  show('test');
+  render();
+}
+
+// ── TEST ──
+function render(){
+  const q=Q[cur]; locked=false;
+  document.getElementById('question-card').classList.remove('fade');
+  document.getElementById('progress-count').textContent=`${cur+1} / ${Q.length}`;
+  document.getElementById('progress-pct').textContent=`${Math.round(cur/Q.length*100)}%`;
+  document.getElementById('progress-fill').style.width=`${cur/Q.length*100}%`;
+  document.getElementById('q-num').textContent=`Q · ${String(cur+1).padStart(3,'0')}`;
+  document.getElementById('q-text').textContent=q.q;
+
+  const ow=document.getElementById('options'); ow.innerHTML='';
+  ['①','②','③','④'].forEach((b,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.innerHTML=`<span class="opt-badge">${b}</span>${q.o[i]}`;
+    btn.onclick=()=>pick(i);
+    ow.appendChild(btn);
+  });
+}
+
+function pick(i){
+  if(locked)return; locked=true;
+  const q=Q[cur]; ans[q.id]=i;
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.classList.add('locked'));
+  btns[i].classList.add(i===q.a?'correct':'wrong');
+  if(i!==q.a) btns[q.a].classList.add('correct');
+  setTimeout(()=>{
+    document.getElementById('question-card').classList.add('fade');
+    setTimeout(()=>{
+      if(cur+1 < Q.length){ cur++; render(); }
+      else { ch2Start(); }
+    },220);
+  },480);
+}
+
+// ── PASSWORD ──
+function showPassword(){
+  pwVal=''; updateDots();
+  show('password');
+}
+
+function pwIn(n){
+  if(pwVal.length>=4) return;
+  pwVal += String(n);
+  updateDots();
+  if(pwVal.length===4){
+    if(pwVal===PW){
+      setTimeout(()=>{ show('ch2'); ch2Grade(); }, 300);
+    } else {
+      const dots=document.getElementById('pw-dots');
+      dots.classList.add('shake');
+      document.querySelectorAll('.pw-dot').forEach(d=>{d.classList.add('error')});
+      setTimeout(()=>{
+        pwVal=''; updateDots();
+        dots.classList.remove('shake');
+        document.querySelectorAll('.pw-dot').forEach(d=>d.classList.remove('error'));
+      },700);
+    }
+  }
+}
+
+function pwDel(){
+  if(pwVal.length>0) pwVal=pwVal.slice(0,-1);
+  updateDots();
+}
+
+function updateDots(){
+  document.querySelectorAll('.pw-dot').forEach((d,i)=>{
+    d.classList.toggle('filled', i<pwVal.length);
+  });
+}
+
+// ── RESULT ──
+function showResult(){
+  show('result');
+
+  // 채점
+  let correct=0;
+  const wrong=[];
+  Q.forEach(q=>{
+    if(ans[q.id]===q.a) correct++;
+    else wrong.push(q);
+  });
+  const wrongCount = Q.length - correct;
+  const pct = Math.round(correct/Q.length*100);
+  const g = GRADES.find(g=>pct>=g.min);
+
+  // 어휘 티어
+  const VT = wrongCount<=3  ? {t:'최우수', d:'1등급 가능성 높음',                    c:'#9A6F2E'}
+           : wrongCount<=10 ? {t:'양호',   d:'성실하게 단어를 잘 외워왔음',           c:'#1A7A6E'}
+           : wrongCount<=20 ? {t:'미흡',   d:'어휘력이 성적의 발목을 잡고 있음',      c:'#C47A1A'}
+           :                  {t:'경고',   d:'현재 어휘 수준으로는 독해 자체가 불가', c:'#B03A2E'};
+
+  document.getElementById('result-name').textContent=`${sname} 학생`;
+
+  // 등급 카드
+  const gc=document.getElementById('grade-card');
+  gc.style.borderLeftColor=g.color;
+  gc.style.borderColor=`rgba(${h2r(g.color)},.25)`;
+  gc.style.borderLeftColor=g.color;
+  gc.innerHTML=`
+    <div class="grade-row">
+      <div class="grade-letter" style="color:${g.color}">${g.label}</div>
+      <div>
+        <div class="grade-label" style="color:${g.color}">${g.desc}</div>
+        <div class="grade-desc-sm">${sname} 학생 종합 진단</div>
+      </div>
+    </div>
+    <div class="score-grid">
+      <div class="score-cell">
+        <div class="score-num">${pct}<span>점</span></div>
+        <div class="score-label">종합점수</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-num">${correct}<span>/ ${Q.length}</span></div>
+        <div class="score-label">정답수</div>
+      </div>
+    </div>
+    <div class="tier-bar">
+      <span class="tier-label">어휘 진단</span>
+      <span class="tier-val" style="color:${VT.c}">${VT.t}</span>
+      <span class="tier-desc">— ${VT.d}</span>
+    </div>`;
+
+  // 레이더 (어휘 하나짜리라 원형 게이지로 대체)
+  drawGauge(pct, g.color);
+
+  // 오답 목록
+  const we=document.getElementById('wrong-list');
+  let h='<div class="wrong-title">오답 목록</div>';
+  if(wrong.length===0){
+    h+='<div style="text-align:center;padding:20px;color:var(--ink3);font-size:14px">모두 정답입니다 🎉</div>';
+  } else {
+    wrong.forEach(q=>{
+      h+=`<div class="wrong-item">
+        <div class="wrong-word">${q.q}</div>
+        <div class="wrong-ans">정답 : ${q.o[q.a]}</div>
+      </div>`;
+    });
+  }
+  we.innerHTML=h;
+}
+
+function drawGauge(pct, color){
+  const cv=document.getElementById('radar-canvas');
+  const ctx=cv.getContext('2d');
+  const W=220,H=220,cx=110,cy=120,R=80;
+  ctx.clearRect(0,0,W,H);
+
+  // 배경 호
+  ctx.beginPath();
+  ctx.arc(cx,cy,R, Math.PI*0.75, Math.PI*2.25);
+  ctx.strokeStyle='var(--border)'; ctx.lineWidth=14;
+  ctx.lineCap='round'; ctx.stroke();
+
+  // 값 호
+  const endAngle = Math.PI*0.75 + (Math.PI*1.5)*(pct/100);
+  ctx.beginPath();
+  ctx.arc(cx,cy,R, Math.PI*0.75, endAngle);
+  ctx.strokeStyle=color; ctx.lineWidth=14;
+  ctx.lineCap='round'; ctx.stroke();
+
+  // 중앙 텍스트
+  ctx.fillStyle=color;
+  ctx.font=`bold 38px 'DM Serif Display', serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(`${pct}`, cx, cy-8);
+
+  ctx.fillStyle='#7A7368';
+  ctx.font=`400 12px 'Noto Sans KR', sans-serif`;
+  ctx.fillText('점수', cx, cy+22);
+}
+
+function h2r(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+function show(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+}
+
+function restart(){
+  ni.value=''; bs.disabled=true;
+  show('intro');
+}
+
+/* ================= CHAPTER 2 : 어법 + 서술형 ================= */
+const CH2G=[
+ {ask:"다음 중 밑줄 친 부분의 쓰임이 나머지와 다른 하나는?",
+  passage:`-ing는 <b>동명사</b>(명사 역할: 주어·목적어·전치사의 목적어)와 <b>현재분사</b>(형용사 역할: 명사 수식·진행형)로 나뉜다. 아래 밑줄의 쓰임을 구분하시오.`,
+  opts:["① <u class=\"ch2-ul\">Playing</u> computer games is my hobby.",
+        "② Is he still <u class=\"ch2-ul\">reading</u> a comic book in his room?",
+        "③ I hardly enjoy <u class=\"ch2-ul\">listening</u> to classical music.",
+        "④ What is your reason for <u class=\"ch2-ul\">being</u> late?",
+        "⑤ <u class=\"ch2-ul\">Becoming</u> a soccer player is her dream."],
+  ans:[1], tag:"동명사 vs 현재분사",
+  ex:["② is + reading = be동사와 결합한 현재진행형이므로 현재분사. 나머지는 모두 명사 역할의 동명사.",
+      "① 문장의 주어(동명사) ③ enjoy의 목적어(동명사) ④ 전치사 for의 목적어(동명사) ⑤ 문장의 주어(동명사).",
+      "★ reason for -ing처럼 전치사 뒤 -ing는 동명사다."]},
+
+ {ask:"다음 빈칸에 들어갈 수 없는 것을 모두 고르시오. (3개)", multi:true,
+  passage:`지각동사(see, watch, hear, feel)의 목적격보어: 능동이면 <b>동사원형</b> 또는 <b>현재분사(-ing)</b>, 수동이면 <b>과거분사(p.p.)</b>. to부정사는 쓰지 않는다.<br><br>Did you see anyone <b class="ch2-mk">____</b> you?`,
+  opts:["① follow","② followed","③ following","④ to follow","⑤ follows"], ans:[1,3,4], tag:"지각동사의 목적격보어",
+  ex:["쓸 수 없는 것: ② followed(과거형), ④ to follow(지각동사 보어에 to부정사 불가), ⑤ follows(3인칭 단수형).",
+      "쓸 수 있는 것: ① follow(동사원형), ③ following(현재분사).",
+      "★ 지각동사 see + 목적어 + (동사원형/-ing/p.p.). 해석: '누군가 너를 따라오는 것을 보았니?'"]},
+
+ {ask:"다음 중 어법상 틀린 것을 모두 고른 것은?",
+  passage:`<b class="ch2-mk">ⓐ</b> Neither I nor Mia <u class="ch2-ul">am</u> tired.<br><b class="ch2-mk">ⓑ</b> He lived in <u class="ch2-ul">both</u> Canada and America.<br><b class="ch2-mk">ⓒ</b> My wife as well as I <u class="ch2-ul">cherish</u> every moment of our married life.<br><b class="ch2-mk">ⓓ</b> You can <u class="ch2-ul">either</u> eat here or take the food out.`,
+  opts:["ⓐ, ⓑ","ⓐ, ⓒ","ⓑ, ⓒ","ⓑ, ⓓ","ⓒ, ⓓ"], ans:[1], tag:"상관접속사 수일치",
+  ex:["ⓐ Neither A nor B는 B(Mia, 3인칭 단수)에 일치 → am을 is로.",
+      "ⓒ B as well as A는 앞의 B(my wife, 3인칭 단수)에 일치 → cherish를 cherishes로.",
+      "★ neither A nor B·either A or B는 B에, B as well as A는 B에, both A and B는 항상 복수. ⓑ·ⓓ는 옳다."]},
+
+ {ask:"다음 밑줄 친 분사구문을 옳게 고친 사람은?",
+  passage:`<b class="ch2-mk">①</b> Not having received my salary, I asked her again. → 나연: <u class="ch2-ul">Though I hadn't received my salary</u><br><b class="ch2-mk">②</b> Hiking in the woods, we ran into a bear. → 서영: <u class="ch2-ul">While we were hiking in the woods</u><br><b class="ch2-mk">③</b> Living near the building, she has never been there. → 준영: <u class="ch2-ul">As she lives near the building</u><br><b class="ch2-mk">④</b> Not having enough money, Sally can't buy it. → 준한: <u class="ch2-ul">As she has not enough money</u><br><b class="ch2-mk">⑤</b> Unable to do it alone, I asked him for help. → 동균: <u class="ch2-ul">Because I unable to do it alone</u>`,
+  opts:["① 나연","② 서영","③ 준영","④ 준한","⑤ 동균"], ans:[1], tag:"분사구문 → 접속사절",
+  ex:["② 서영: 숲에서 하이킹하던 '동시 상황'이므로 While we were hiking이 옳다.",
+      "① 월급을 못 받아서 다시 물은 것이므로 Though가 아니라 Because/Since. ③ 양보이므로 As가 아니라 Though. ④ 일반동사 부정은 doesn't have. ⑤ be동사 누락 → Because I was unable.",
+      "★ 분사구문은 접속사+주어+동사로 풀며 의미·시제·be동사를 확인한다."]},
+
+ {ask:"빈칸 ①~④에 들어갈 조동사가 바르게 짝지어진 것은?",
+  passage:`① You <b class="ch2-mk">__</b> have listened to his advice. (충고를 들었어야 했다)<br>② They <b class="ch2-mk">__</b> have been nervous then. (긴장했음에 틀림없다)<br>③ She <b class="ch2-mk">__</b> have been at the library that day. (있었을 리 없다)<br>④ He <b class="ch2-mk">__</b> have been sick. (아팠을지도 모른다)`,
+  opts:["① should ② must ③ cannot ④ might",
+        "① must ② should ③ might ④ cannot",
+        "① should ② cannot ③ must ④ might",
+        "① might ② must ③ cannot ④ should",
+        "① should ② must ③ might ④ cannot"], ans:[0], tag:"조동사 + have p.p.",
+  ex:["① should have p.p. = ~했어야 했다(후회) ② must have p.p. = ~였음에 틀림없다(강한 확신) ③ cannot have p.p. = ~였을 리 없다(강한 부정) ④ might have p.p. = ~였을지도 모른다(약한 추측).",
+      "따라서 should - must - cannot - might 순서인 ①번이 정답.",
+      "★ be동사의 과거분사는 been이므로 have been 형태에 유의."]},
+
+ {ask:"다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?",
+  passage:`<b class="ch2-mk">ⓐ</b> I felt someone <u class="ch2-ul">walking</u> toward me. <b class="ch2-mk">ⓑ</b> She will have her car <u class="ch2-ul">wash</u> later. <b class="ch2-mk">ⓒ</b> Did you tell him <u class="ch2-ul">to stay</u> back? <b class="ch2-mk">ⓓ</b> He has seen me <u class="ch2-ul">walking</u> down the street. <b class="ch2-mk">ⓔ</b> They made us <u class="ch2-ul">wait</u> for their son.`,
+  opts:["ⓐ, ⓑ, ⓒ","ⓑ","ⓑ, ⓓ","ⓒ, ⓓ, ⓔ","ⓒ, ⓔ"], ans:[1], tag:"사역·지각동사의 목적격보어",
+  ex:["ⓑ wash → washed: 사역동사 have의 목적어 her car는 '세차되는' 수동 관계이므로 과거분사 washed.",
+      "ⓐ feel + 목적어 + -ing(능동·진행), ⓒ tell + 목적어 + to부정사, ⓓ see + 목적어 + -ing, ⓔ make + 목적어 + 동사원형 모두 옳다.",
+      "★ 사역동사(make/have/let)의 목적어가 수동이면 과거분사를 쓴다."]},
+
+ {ask:"다음 글의 밑줄 친 부분 중, 어법상 틀린 것을 2개 고르시오.", multi:true,
+  passage:`Elsie Inglis, the second daughter of John Inglis, <b class="ch2-mk">①</b><u class="ch2-ul">was born</u> in India in 1864. She had the good fortune to have parents who considered the education of a daughter as <b class="ch2-mk">②</b><u class="ch2-ul">important</u> as that of a son. She founded a hospital for women in Edinburgh in which the staff <b class="ch2-mk">③</b><u class="ch2-ul">was consisted</u> only of women. The outbreak of the First World War turned her attention to <b class="ch2-mk">④</b><u class="ch2-ul">helping</u> the troops. Inglis became ill in Russia and was forced to return to Britain, <b class="ch2-mk">⑤</b><u class="ch2-ul">there</u> she died in 1917.`,
+  opts:["① was born","② important","③ was consisted","④ helping","⑤ there"], ans:[2,4], tag:"자동사 수동 불가 / 관계부사 where",
+  ex:["③ was consisted → consisted: consist of는 수동태로 쓸 수 없는 자동사.",
+      "⑤ there → where: 뒤 'she died in 1917'이 완전한 절이고 장소(Britain)를 받으므로 관계부사 where.",
+      "① be born(수동) ② as + 형용사(important) + as ④ turn A to + 동명사(helping) 모두 옳다."]},
+
+ {ask:"다음 글의 밑줄 친 부분 중, 어법상 틀린 것을 2개 고르시오.", multi:true,
+  passage:`While some sand is formed in oceans, most sand is made up of tiny bits of rock <b class="ch2-mk">①</b><u class="ch2-ul">that</u> came all the way from the mountains! Glaciers, wind, and flowing water help move the rocky bits along, and the tiny travelers <b class="ch2-mk">②</b><u class="ch2-ul">getting</u> smaller and smaller as they go. A river may give them a lift all the way to the beach <b class="ch2-mk">③</b><u class="ch2-ul">which</u> they can spend the rest of their years as sand. That dry land may have once been <b class="ch2-mk">④</b><u class="ch2-ul">covered</u> in water. Over time, changes in environments can make some bodies of water <b class="ch2-mk">⑤</b><u class="ch2-ul">dry up</u>.`,
+  opts:["① that","② getting","③ which","④ covered","⑤ dry up"], ans:[1,2], tag:"절의 동사 / 관계부사 where",
+  ex:["② getting → get: 접속사 and 뒤에는 주어 travelers에 대응하는 동사가 필요하므로 get.",
+      "③ which → where: 뒤 'they can spend ~ as sand'가 완전한 절이므로 장소를 받는 관계부사 where.",
+      "① 주격 관계대명사 that ④ be covered in(수동) ⑤ 사역동사 make + 목적어 + 동사원형(dry up) 모두 옳다."]},
+];
+
+const CH2W=[
+ {ko:"밑줄 친 thinking about it this way가 의미하는 바를 <보기>로 쓰시오.", tag:"regard A as B / 전치사구",
+  passage:`Have you heard someone say, "He has no one to blame but himself" for some problem? Although individual behavior can contribute to social problems, our individual experiences are often largely beyond our own control. If a person sinks into debt because of overspending or credit card abuse, other people often consider the problem to be the result of the individual's personal failings. However, <u class="ch2-ul">thinking about it this way</u> overlooks debt among people in low-income brackets who have no other way than debt to acquire basic necessities of life.`,
+  cond:["<보기> 어구를 모두 한 번씩 배열","전치사 1개를 골라 알맞은 자리에 넣으시오 (regard A as B)"],
+  bank:[{t:"regarding"},{t:"a person's debt"},{t:"the outcome of"},{t:"private"},{t:"failure"},{t:"as",prep:true},{t:"to",prep:true},{t:"in",prep:true},{t:"of",prep:true},{t:"for",prep:true}],
+  accept:["regarding a person's debt as the outcome of private failure"],
+  answer:"regarding a person's debt as the outcome of private failure",
+  ex:["'A를 B로 여기다'는 regard A as B. 전치사 as를 골라 'a person's debt'와 'the outcome of' 사이에 넣는다.",
+      "regarding + a person's debt + as + the outcome of + private + failure.",
+      "★ to / in / of / for가 아니라 as. regard A as B 구조를 아는지 묻는 문항이다."]},
+
+ {ko:"빈칸을 <보기>로 완성하시오. (사람들은 과일 맛 음료를 정확히 식별하기 어려워한다)", tag:"find + it(가목적어) + 형용사 + to부정사",
+  passage:`Although it is obvious that part of our assessment of food is its visual appearance, it is perhaps surprising how visual input can override taste and smell. <b class="ch2-blank">______________</b> if the colour is wrong, for instance an orange drink that is coloured green. One study of Bordeaux University students of wine revealed that they chose tasting notes appropriate for red wines, such as 'prune and chocolate', when they were given white wine coloured with a red dye.`,
+  cond:["<보기>의 단어는 모두 한 번씩","어법에 맞게 반드시 한 단어만 변형"],
+  bank:[{t:"people",v:["people","person"]},{t:"find",v:["find","finds","found"]},{t:"it"},{t:"difficultly",v:["difficultly","difficult","difficulty"]},{t:"to"},{t:"correctly identify",v:["correctly identify","correctly identifies","correctly identifying"]},{t:"fruit-flavoured"},{t:"drinks",v:["drinks","drink"]}],
+  accept:["people find it difficult to correctly identify fruit-flavoured drinks"],
+  answer:"people find it difficult to correctly identify fruit-flavoured drinks",
+  ex:["find + it(가목적어) + 형용사 + to부정사(진목적어). 부사 difficultly가 아니라 형용사 difficult.",
+      "difficultly를 꾸욱 눌러 difficult로. → people find it difficult to correctly identify fruit-flavoured drinks.",
+      "★ it은 가목적어, 진짜 목적어는 to correctly identify ~ 이다."]},
+
+ {ko:"글의 주제를 <보기>로 완성하시오. (제한된 시간에 창의적인 음악적 아이디어를 끌어내는 것의 어려움)", tag:"of + 동명사 / 형용사 변형",
+  passage:`The development of creative musical ideas takes time. Schools are set up such that teachers must work on a strict and limited time schedule, with few precious moments allowed in a week for music instruction. Researchers have provided evidence that when given shorter time to work on a creative task, subjects produced lower scores on fluency, flexibility, and originality tests. Students produce their most original ideas later in creative tasks rather than earlier, and need a significant amount of undisturbed time when composing.`,
+  cond:["<보기>의 단어는 모두 한 번씩","어법에 맞게 두 단어를 변형","어법·철자 오류는 오답"],
+  bank:[{t:"difficulties"},{t:"of"},{t:"draw out",v:["draw out","drawing out","draws out","drew out"]},{t:"create",v:["create","creative","creating","creation"]},{t:"musical"},{t:"ideas",v:["ideas","idea"]},{t:"during"},{t:"limited"},{t:"time"}],
+  accept:["difficulties of drawing out creative musical ideas during limited time"],
+  answer:"difficulties of drawing out creative musical ideas during limited time",
+  ex:["전치사 of 뒤에는 동명사(drawing out), 명사 ideas를 꾸미는 형용사 creative.",
+      "draw out→drawing out, create→creative 두 단어를 변형.",
+      "★ difficulties of drawing out creative musical ideas during limited time."]},
+
+ {ko:"글의 제목을 <보기>로 완성하시오. (뇌가 운동감각적 움직임을 내재화하기 위해 작동하는 방식)", tag:"의문사 how + 주어 + 동사 수일치",
+  passage:`In practicing a complex movement such as a golf swing, we experiment with different grips, positions and swing movements, analyzing each in terms of the results it yields. This is a conscious, left-brain process. Once we identify those elements of the swing that produce the desired results, we rehearse them over and over again to record them permanently in "muscle memory." This internalization transfers the swing from a consciously controlled left-brain function to a more intuitive, automatic right-brain function.`,
+  cond:["<보기>의 단어는 모두 한 번씩","어법에 맞게 한 단어를 변형","어법·철자 오류는 오답"],
+  bank:[{t:"how"},{t:"working",v:["working","works","work","worked"]},{t:"to"},{t:"internalize"},{t:"movements",v:["movements","movement"]},{t:"the brain"},{t:"kinesthetic"}],
+  accept:["how the brain works to internalize kinesthetic movements"],
+  answer:"how the brain works to internalize kinesthetic movements",
+  ex:["주어 the brain(3인칭 단수)에 동사 수를 맞춰 working을 works로.",
+      "working→works 한 단어 변형. → how the brain works to internalize kinesthetic movements.",
+      "★ to internalize: ~을 내재화하기 위해(부사적 용법)."]},
+];
+
+// ---------- STATE ----------
+let ch2ans={}, ch2graded=false, ch2rendered=false;
+const ch2esc=s=>(s||"").replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function ch2norm(s){return (s||"").toLowerCase().replace(/[’']/g,"").replace(/[.,!?;:"]/g,"").replace(/\s+/g," ").trim();}
+
+function ch2shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+function ch2Start(){ if(!ch2rendered){ CH2W.forEach(w=>ch2shuffle(w.bank)); ch2Render(); ch2rendered=true; } show('ch2'); try{document.getElementById('screen-ch2').scrollTop=0;}catch(e){} }
+function ch2Submit(){ if(ch2graded)return; showPassword(); }
+
+function ch2Render(){
+  const q=document.getElementById('ch2-quiz'); let h='';
+  h+='<div class="ch2-sectitle">어법 Grammar</div><div class="ch2-secdesc">8문항 · 밑줄 중 어법상 틀린 것을 고르세요 (여러 개 고르는 문항 주의)</div>';
+  CH2G.forEach((it,i)=>{h+=ch2mcq(it,i);});
+  h+='<div class="ch2-sectitle">서술형 Writing</div><div class="ch2-secdesc"><b>①</b> 단어를 탭하면 아래 칸에 놓여요. &nbsp;<b>②</b> 모양을 바꿔야 하면 <b>놓인 단어를 2초 꾹</b> 누르세요.</div>';
+  CH2W.forEach((it,i)=>{h+=ch2write(it,i);});
+  q.innerHTML=h;
+  CH2W.forEach((it,i)=>{ ch2ans["w"+i]=ch2ans["w"+i]||[]; ch2renderArr("w"+i,it); });
+  document.getElementById('ch2-total').textContent=CH2G.length+CH2W.length;
+  ch2updProg();
+}
+function ch2mcq(it,i){
+  const id="cg"+i;
+  const o=it.opts.map((t,k)=>`<div class="ch2-opt" data-k="${k}" onclick="ch2pick('${id}',${k},${it.multi?1:0})"><span class="omk">${k+1}</span><span>${t}</span></div>`).join("");
+  return `<div class="ch2-card" id="${id}"><div class="ch2-qhead"><div class="ch2-qnum">${i+1}</div><div class="ch2-qask">${it.ask}</div></div>
+    <div class="ch2-passage" lang="en">${it.passage}</div>
+    <div class="ch2-opts">${o}</div><div class="ch2-expl" id="${id}x"></div></div>`;
+}
+function ch2write(it,i){
+  const id="w"+i; const n=CH2G.length+i+1;
+  let body=`<div class="ch2-ko">${ch2esc(it.ko)}</div>`;
+  if(it.passage)body+=`<div class="ch2-passage" lang="en">${it.passage}</div>`;
+  if(it.cond)body+=`<div class="ch2-cond">조건 · ${it.cond.map(ch2esc).join(" / ")}</div>`;
+  const chip=(b,k)=>`<span class="ch2-tok" data-k="${k}" onclick="ch2place('${id}',${k})">${ch2esc(b.t)}</span>`;
+  const normalToks=it.bank.map((b,k)=>b.prep?'':chip(b,k)).join("");
+  const prepToks=it.bank.map((b,k)=>b.prep?chip(b,k):'').join("");
+  body+=`<div class="ch2-bank" id="${id}bank">${normalToks}</div>`;
+  if(prepToks.replace(/\s/g,''))body+=`<div class="ch2-preplbl">➕ 전치사 1개를 골라 넣으세요</div><div class="ch2-bank ch2-prep">${prepToks}</div>`;
+  body+=`<div class="ch2-line" id="${id}line"></div>
+    <div class="ch2-hold">💡 <b>아래 칸에 놓인 단어</b>를 2초 꾹 누르면 알맞은 형태로 바꿀 수 있어요.</div>
+    <div class="ch2-mini"><button onclick="ch2clear('${id}')">↺ 지우기</button></div>
+    <div class="ch2-ans" id="${id}ans"><span class="lbl">모범답안</span>${ch2esc(it.answer)}</div>`;
+  return `<div class="ch2-card" id="${id}"><div class="ch2-qhead"><div class="ch2-qnum">${n}</div><div class="ch2-qask">&lt;보기&gt;의 단어를 배열하시오</div></div>${body}<div class="ch2-expl" id="${id}x"></div></div>`;
+}
+function ch2pick(id,k,multi){
+  if(ch2graded)return; let cur=ch2ans[id]||[];
+  const it=CH2G[+id.slice(2)]; const max=it.ans.length;
+  const el=document.querySelector(`#${id} .ch2-opt[data-k="${k}"]`);
+  if(multi){
+    if(cur.includes(k)){cur=cur.filter(x=>x!==k);el.classList.remove('sel');}
+    else{ if(cur.length>=max){ch2toast(`이 문항은 ${max}개까지만 고를 수 있어요 (바꾸려면 먼저 하나 해제)`);return;} cur.push(k);el.classList.add('sel'); }
+  }else{ document.querySelectorAll(`#${id} .ch2-opt`).forEach(o=>o.classList.remove('sel')); cur=[k]; el.classList.add('sel'); }
+  ch2ans[id]=cur; ch2updProg();
+}
+function ch2place(id,k){
+  if(ch2graded)return; const it=CH2W[+id.slice(1)]; let cur=ch2ans[id]||[];
+  if(cur.some(p=>p.k===k))return;
+  cur.push({k,f:it.bank[k].t}); ch2ans[id]=cur; ch2renderArr(id,it); ch2updProg();
+}
+function ch2renderArr(id,it){
+  const cur=ch2ans[id]||[]; const line=document.getElementById(id+"line");
+  line.innerHTML=cur.map((p,pos)=>{const b=it.bank[p.k];const ch=(b.v&&p.f!==b.t)?' changed':'';return `<span class="ch2-placed${ch}" data-pos="${pos}">${ch2esc(p.f)}</span>`;}).join("");
+  line.querySelectorAll('.ch2-placed').forEach(el=>ch2bind(id,el));
+  document.querySelectorAll(`#${id} .ch2-tok`).forEach(t=>t.classList.toggle('used',cur.some(p=>p.k===+t.dataset.k)));
+}
+let CH2PINCH=false;
+document.addEventListener('touchstart',e=>{if(e.touches&&e.touches.length>1)CH2PINCH=true;},{passive:true});
+document.addEventListener('touchend',()=>{setTimeout(()=>CH2PINCH=false,160);},{passive:true});
+function ch2bind(id,el){
+  const pos=+el.dataset.pos; let timer=null,longFired=false,sx=0,sy=0,moved=false;
+  const start=(x,y)=>{longFired=false;moved=false;sx=x;sy=y;timer=setTimeout(()=>{longFired=true;if(!CH2PINCH&&!moved)ch2openT(id,pos,el);},500);};
+  const move=(x,y)=>{if(Math.abs(x-sx)>12||Math.abs(y-sy)>12){moved=true;clearTimeout(timer);}};
+  const end=()=>{clearTimeout(timer);if(longFired||CH2PINCH||moved)return;if(ch2graded)return;let cur=ch2ans[id]||[];cur.splice(pos,1);ch2ans[id]=cur;ch2renderArr(id,CH2W[+id.slice(1)]);ch2updProg();};
+  el.addEventListener('pointerdown',e=>{if(ch2graded)return;start(e.clientX,e.clientY);});
+  el.addEventListener('pointermove',e=>move(e.clientX,e.clientY));
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointerleave',()=>clearTimeout(timer));
+}
+let CH2TCTX=null;
+function ch2openT(id,pos,el){
+  const it=CH2W[+id.slice(1)]; const p=ch2ans[id][pos]; const b=it.bank[p.k]; const vlist=b.v||[b.t];
+  CH2TCTX={id,pos};
+  document.getElementById('ch2-tvwrap').innerHTML=vlist.map(v=>`<span class="ch2-v${ch2norm(v)===ch2norm(p.f)?' cur':''}" onclick="ch2applyT('${ch2esc(v).replace(/'/g,"\\'")}')">${ch2esc(v)}</span>`).join("");
+  const m=document.getElementById('ch2-tmenu'),ov=document.getElementById('ch2-tovl');
+  ov.classList.add('show');m.classList.add('show');
+  const r=el.getBoundingClientRect();let top=r.bottom+8,left=Math.min(r.left,window.innerWidth-260);
+  if(top+120>window.innerHeight)top=r.top-130;
+  m.style.top=Math.max(8,top)+'px';m.style.left=Math.max(8,left)+'px';
+  document.getElementById('ch2-trm').onclick=()=>{let cur=ch2ans[id]||[];cur.splice(pos,1);ch2ans[id]=cur;ch2renderArr(id,it);ch2updProg();ch2closeT();};
+}
+function ch2applyT(v){if(!CH2TCTX)return;const {id,pos}=CH2TCTX;ch2ans[id][pos].f=v;ch2renderArr(id,CH2W[+id.slice(1)]);ch2closeT();}
+function ch2closeT(){document.getElementById('ch2-tmenu').classList.remove('show');document.getElementById('ch2-tovl').classList.remove('show');CH2TCTX=null;}
+function ch2clear(id){if(ch2graded)return;ch2ans[id]=[];ch2renderArr(id,CH2W[+id.slice(1)]);ch2updProg();}
+function ch2toast(m){const t=document.getElementById('ch2-toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1600);}
+function ch2updProg(){let d=0;CH2G.forEach((it,i)=>{const n=(ch2ans["cg"+i]||[]).length;if(n>=(it.multi?it.ans.length:1))d++;});CH2W.forEach((it,i)=>{const need=it.bank.filter(b=>!b.prep).length;const got=(ch2ans["w"+i]||[]).filter(p=>!it.bank[p.k].prep).length;if(got>=need)d++;});document.getElementById('ch2-done').textContent=d;}
+function ch2arrStr(id){return (ch2ans[id]||[]).map(p=>p.f).join(" ");}
+function ch2verdict(ok){return `<div class="ch2-verdict ${ok?'ch2-v-ok':'ch2-v-no'}">${ok?'○ 정답':'✕ 오답'}</div>`;}
+function ch2star(p){return ch2esc(p).replace(/★/g,'<span class="ch2-star">★</span>');}
+
+// 비번(핀패드) 통과 후 호출 → 어휘+어법+서술형 합산
+function ch2Grade(){
+  if(ch2graded){return;} ch2graded=true;
+  let gOK=0,wOK=0;
+  CH2G.forEach((it,i)=>{
+    const id="cg"+i, card=document.getElementById(id); card.classList.add('ch2-graded');
+    const sel=(ch2ans[id]||[]).slice().sort((a,b)=>a-b), key=it.ans.slice().sort((a,b)=>a-b);
+    const ok=sel.length===key.length&&sel.every((v,x)=>v===key[x]); if(ok)gOK++;
+    it.opts.forEach((t,k)=>{const el=card.querySelector(`.ch2-opt[data-k="${k}"]`);if(key.includes(k))el.classList.add('correct');else if(sel.includes(k))el.classList.add('wrong');});
+    document.getElementById(id+"x").innerHTML=ch2verdict(ok)+`<span class="ch2-tag">${it.tag}</span>`+it.ex.map(p=>`<p>${ch2star(p)}</p>`).join("");
+  });
+  CH2W.forEach((it,i)=>{
+    const id="w"+i, card=document.getElementById(id); card.classList.add('ch2-graded');
+    const mine=ch2arrStr(id); const ok=it.accept.some(a=>ch2norm(a)===ch2norm(mine)); if(ok)wOK++;
+    document.getElementById(id+"x").innerHTML=ch2verdict(ok)+(mine.trim()?`<p style="color:var(--ink3)">내 답: ${ch2esc(mine)}</p>`:"")+`<span class="ch2-tag">${it.tag}</span>`+it.ex.map(p=>`<p>${ch2star(p)}</p>`).join("");
+  });
+  // 어휘 점수(전역 Q/ans)
+  let vcorr=0; try{Q.forEach(q=>{if(ans[q.id]===q.a)vcorr++;});}catch(e){}
+  const vtot=(typeof Q!=='undefined')?Q.length:100;
+  const c2=gOK+wOK, c2max=CH2G.length+CH2W.length, pct=Math.round(c2/c2max*100);
+  const lvl=pct>=85?"최상위권":pct>=70?"상위권":pct>=50?"중위권":"기초 보완 필요";
+  const sm=document.getElementById('ch2-summary');
+  sm.innerHTML=`<div class="s-ttl">채점 결과</div><div class="s-nm">이름: ${ch2esc(typeof sname!=='undefined'?sname:'')}</div>
+    <div class="s-lbl">문법 · 서술형 점수</div><div class="s-big">${c2} <span style="font-size:18px;color:var(--ink3)">/ ${c2max}</span></div>
+    <div class="s-line">어휘(Chapter 1) ${vcorr} / ${vtot} (${Math.round(vcorr/vtot*100)}%)</div>
+    <div class="s-line">어법 ${gOK}/${CH2G.length} · 서술형 ${wOK}/${CH2W.length}</div>
+    <div class="s-line">문법·서술형 정답률 ${pct}% · ${lvl}</div>
+    <button class="s-reset" onclick="ch2Reset()">↺ 새 학생 / 처음부터</button>`;
+  sm.classList.add('show');
+  const bar=document.querySelector('.ch2-prog'); if(bar)bar.innerHTML=`<b>${c2}/${c2max}</b> 정답 · 아래 해설을 확인하세요`;
+  const sb=document.getElementById('ch2-submitBtn'); if(sb){sb.textContent="↺ 새 학생 / 처음부터";sb.disabled=false;sb.onclick=ch2Reset;}
+  try{document.getElementById('screen-ch2').scrollTop=0;}catch(e){}
+  sm.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function ch2Reset(){ if(!confirm('새 학생을 위해 처음부터 다시 시작할까요?'))return; location.reload(); }
+
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(e){});
+  });
+}
+</script>
+</body>
+</html>
