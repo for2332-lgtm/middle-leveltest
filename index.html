@@ -133,6 +133,9 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .ch2-bank.ch2-prep{margin-top:2px}
 .ch2-mk{font-size:.72em;font-weight:700;color:var(--gold);vertical-align:.34em;margin:0 1px}
 .ch2-blank{color:var(--gold);font-weight:700;letter-spacing:.5px}
+.ch2-gap{display:inline-block;min-width:70px;border-bottom:1.5px solid var(--ink3);margin:0 3px;vertical-align:2px}
+.ch2-ko-sub{display:inline-block;color:var(--ink3);font-size:12.5px;margin:1px 0 3px 14px}
+.mw{display:inline-block;min-width:4.9em}
 .ch2-ul{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold2);font-weight:600;color:var(--ink)}
 .ch2-opts{display:flex;flex-direction:column;gap:7px}
 .ch2-opt{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--border);border-radius:3px;cursor:pointer;background:var(--paper);font-size:15px;color:var(--ink2)}
@@ -631,23 +634,24 @@ function restart(){
 /* ================= CHAPTER 2 : 어법 + 서술형 ================= */
 const CH2G=[
  {ask:"다음 중 밑줄 친 부분의 쓰임이 나머지와 다른 하나는?",
-  passage:`-ing는 <b>동명사</b>(명사 역할: 주어·목적어·전치사의 목적어)와 <b>현재분사</b>(형용사 역할: 명사 수식·진행형)로 나뉜다. 아래 밑줄의 쓰임을 구분하시오.`,
-  opts:["① <u class=\"ch2-ul\">Playing</u> computer games is my hobby.",
-        "② Is he still <u class=\"ch2-ul\">reading</u> a comic book in his room?",
-        "③ I hardly enjoy <u class=\"ch2-ul\">listening</u> to classical music.",
-        "④ What is your reason for <u class=\"ch2-ul\">being</u> late?",
-        "⑤ <u class=\"ch2-ul\">Becoming</u> a soccer player is her dream."],
+  opts:["<u class=\"ch2-ul\">Playing</u> computer games is my hobby.",
+        "Is he still <u class=\"ch2-ul\">reading</u> a comic book in his room?",
+        "I hardly enjoy <u class=\"ch2-ul\">listening</u> to classical music.",
+        "What is your reason for <u class=\"ch2-ul\">being</u> late?",
+        "<u class=\"ch2-ul\">Becoming</u> a soccer player is her dream."],
   ans:[1], tag:"동명사 vs 현재분사",
-  ex:["② is + reading = be동사와 결합한 현재진행형이므로 현재분사. 나머지는 모두 명사 역할의 동명사.",
-      "① 문장의 주어(동명사) ③ enjoy의 목적어(동명사) ④ 전치사 for의 목적어(동명사) ⑤ 문장의 주어(동명사).",
+  ex:["-ing는 동명사(명사 역할: 주어·목적어·전치사의 목적어)와 현재분사(형용사 역할: 명사 수식·진행형)로 나뉜다.",
+      "② is + reading = 현재진행형이므로 현재분사. 나머지는 명사 역할의 동명사.",
+      "① 주어 ③ enjoy의 목적어 ④ 전치사 for의 목적어 ⑤ 주어 모두 동명사.",
       "★ reason for -ing처럼 전치사 뒤 -ing는 동명사다."]},
 
  {ask:"다음 빈칸에 들어갈 수 없는 것을 모두 고르시오. (3개)", multi:true,
-  passage:`지각동사(see, watch, hear, feel)의 목적격보어: 능동이면 <b>동사원형</b> 또는 <b>현재분사(-ing)</b>, 수동이면 <b>과거분사(p.p.)</b>. to부정사는 쓰지 않는다.<br><br>Did you see anyone <b class="ch2-mk">____</b> you?`,
-  opts:["① follow","② followed","③ following","④ to follow","⑤ follows"], ans:[1,3,4], tag:"지각동사의 목적격보어",
-  ex:["쓸 수 없는 것: ② followed(과거형), ④ to follow(지각동사 보어에 to부정사 불가), ⑤ follows(3인칭 단수형).",
+  passage:`Did you see anyone <span class="ch2-gap"></span> you?`,
+  opts:["follow","followed","following","to follow","follows"], ans:[1,3,4], tag:"지각동사의 목적격보어",
+  ex:["지각동사(see, watch, hear, feel)의 목적격보어는 능동이면 동사원형·현재분사(-ing), 수동이면 과거분사(p.p.). to부정사는 쓰지 않는다.",
+      "쓸 수 없는 것: ② followed(과거형), ④ to follow(to부정사 불가), ⑤ follows(3인칭 단수형).",
       "쓸 수 있는 것: ① follow(동사원형), ③ following(현재분사).",
-      "★ 지각동사 see + 목적어 + (동사원형/-ing/p.p.). 해석: '누군가 너를 따라오는 것을 보았니?'"]},
+      "★ 해석: '누군가 너를 따라오는 것을 보았니?'"]},
 
  {ask:"다음 중 어법상 틀린 것을 모두 고른 것은?",
   passage:`<b class="ch2-mk">ⓐ</b> Neither I nor Mia <u class="ch2-ul">am</u> tired.<br><b class="ch2-mk">ⓑ</b> He lived in <u class="ch2-ul">both</u> Canada and America.<br><b class="ch2-mk">ⓒ</b> My wife as well as I <u class="ch2-ul">cherish</u> every moment of our married life.<br><b class="ch2-mk">ⓓ</b> You can <u class="ch2-ul">either</u> eat here or take the food out.`,
@@ -658,18 +662,18 @@ const CH2G=[
 
  {ask:"다음 밑줄 친 분사구문을 옳게 고친 사람은?",
   passage:`<b class="ch2-mk">①</b> Not having received my salary, I asked her again. → 나연: <u class="ch2-ul">Though I hadn't received my salary</u><br><b class="ch2-mk">②</b> Hiking in the woods, we ran into a bear. → 서영: <u class="ch2-ul">While we were hiking in the woods</u><br><b class="ch2-mk">③</b> Living near the building, she has never been there. → 준영: <u class="ch2-ul">As she lives near the building</u><br><b class="ch2-mk">④</b> Not having enough money, Sally can't buy it. → 준한: <u class="ch2-ul">As she has not enough money</u><br><b class="ch2-mk">⑤</b> Unable to do it alone, I asked him for help. → 동균: <u class="ch2-ul">Because I unable to do it alone</u>`,
-  opts:["① 나연","② 서영","③ 준영","④ 준한","⑤ 동균"], ans:[1], tag:"분사구문 → 접속사절",
+  opts:["나연","서영","준영","준한","동균"], ans:[1], tag:"분사구문 → 접속사절",
   ex:["② 서영: 숲에서 하이킹하던 '동시 상황'이므로 While we were hiking이 옳다.",
       "① 월급을 못 받아서 다시 물은 것이므로 Though가 아니라 Because/Since. ③ 양보이므로 As가 아니라 Though. ④ 일반동사 부정은 doesn't have. ⑤ be동사 누락 → Because I was unable.",
       "★ 분사구문은 접속사+주어+동사로 풀며 의미·시제·be동사를 확인한다."]},
 
  {ask:"빈칸 ①~④에 들어갈 조동사가 바르게 짝지어진 것은?",
-  passage:`① You <b class="ch2-mk">__</b> have listened to his advice. (충고를 들었어야 했다)<br>② They <b class="ch2-mk">__</b> have been nervous then. (긴장했음에 틀림없다)<br>③ She <b class="ch2-mk">__</b> have been at the library that day. (있었을 리 없다)<br>④ He <b class="ch2-mk">__</b> have been sick. (아팠을지도 모른다)`,
-  opts:["① should ② must ③ cannot ④ might",
-        "① must ② should ③ might ④ cannot",
-        "① should ② cannot ③ must ④ might",
-        "① might ② must ③ cannot ④ should",
-        "① should ② must ③ might ④ cannot"], ans:[0], tag:"조동사 + have p.p.",
+  passage:`① You <span class="ch2-gap"></span> have listened to his advice.<br><span class="ch2-ko-sub">충고를 들었어야 했다</span><br>② They <span class="ch2-gap"></span> have been nervous then.<br><span class="ch2-ko-sub">긴장했음에 틀림없다</span><br>③ She <span class="ch2-gap"></span> have been at the library that day.<br><span class="ch2-ko-sub">있었을 리 없다</span><br>④ He <span class="ch2-gap"></span> have been sick.<br><span class="ch2-ko-sub">아팠을지도 모른다</span>`,
+  opts:["<span class=\"mw\">① should</span><span class=\"mw\">② must</span><span class=\"mw\">③ cannot</span><span class=\"mw\">④ might</span>",
+        "<span class=\"mw\">① must</span><span class=\"mw\">② should</span><span class=\"mw\">③ might</span><span class=\"mw\">④ cannot</span>",
+        "<span class=\"mw\">① should</span><span class=\"mw\">② cannot</span><span class=\"mw\">③ must</span><span class=\"mw\">④ might</span>",
+        "<span class=\"mw\">① might</span><span class=\"mw\">② must</span><span class=\"mw\">③ cannot</span><span class=\"mw\">④ should</span>",
+        "<span class=\"mw\">① should</span><span class=\"mw\">② must</span><span class=\"mw\">③ might</span><span class=\"mw\">④ cannot</span>"], ans:[0], tag:"조동사 + have p.p.",
   ex:["① should have p.p. = ~했어야 했다(후회) ② must have p.p. = ~였음에 틀림없다(강한 확신) ③ cannot have p.p. = ~였을 리 없다(강한 부정) ④ might have p.p. = ~였을지도 모른다(약한 추측).",
       "따라서 should - must - cannot - might 순서인 ①번이 정답.",
       "★ be동사의 과거분사는 been이므로 have been 형태에 유의."]},
@@ -683,14 +687,14 @@ const CH2G=[
 
  {ask:"다음 글의 밑줄 친 부분 중, 어법상 틀린 것을 2개 고르시오.", multi:true,
   passage:`Elsie Inglis, the second daughter of John Inglis, <b class="ch2-mk">①</b><u class="ch2-ul">was born</u> in India in 1864. She had the good fortune to have parents who considered the education of a daughter as <b class="ch2-mk">②</b><u class="ch2-ul">important</u> as that of a son. She founded a hospital for women in Edinburgh in which the staff <b class="ch2-mk">③</b><u class="ch2-ul">was consisted</u> only of women. The outbreak of the First World War turned her attention to <b class="ch2-mk">④</b><u class="ch2-ul">helping</u> the troops. Inglis became ill in Russia and was forced to return to Britain, <b class="ch2-mk">⑤</b><u class="ch2-ul">there</u> she died in 1917.`,
-  opts:["① was born","② important","③ was consisted","④ helping","⑤ there"], ans:[2,4], tag:"자동사 수동 불가 / 관계부사 where",
+  opts:["was born","important","was consisted","helping","there"], ans:[2,4], tag:"자동사 수동 불가 / 관계부사 where",
   ex:["③ was consisted → consisted: consist of는 수동태로 쓸 수 없는 자동사.",
       "⑤ there → where: 뒤 'she died in 1917'이 완전한 절이고 장소(Britain)를 받으므로 관계부사 where.",
       "① be born(수동) ② as + 형용사(important) + as ④ turn A to + 동명사(helping) 모두 옳다."]},
 
  {ask:"다음 글의 밑줄 친 부분 중, 어법상 틀린 것을 2개 고르시오.", multi:true,
   passage:`While some sand is formed in oceans, most sand is made up of tiny bits of rock <b class="ch2-mk">①</b><u class="ch2-ul">that</u> came all the way from the mountains! Glaciers, wind, and flowing water help move the rocky bits along, and the tiny travelers <b class="ch2-mk">②</b><u class="ch2-ul">getting</u> smaller and smaller as they go. A river may give them a lift all the way to the beach <b class="ch2-mk">③</b><u class="ch2-ul">which</u> they can spend the rest of their years as sand. That dry land may have once been <b class="ch2-mk">④</b><u class="ch2-ul">covered</u> in water. Over time, changes in environments can make some bodies of water <b class="ch2-mk">⑤</b><u class="ch2-ul">dry up</u>.`,
-  opts:["① that","② getting","③ which","④ covered","⑤ dry up"], ans:[1,2], tag:"절의 동사 / 관계부사 where",
+  opts:["that","getting","which","covered","dry up"], ans:[1,2], tag:"절의 동사 / 관계부사 where",
   ex:["② getting → get: 접속사 and 뒤에는 주어 travelers에 대응하는 동사가 필요하므로 get.",
       "③ which → where: 뒤 'they can spend ~ as sand'가 완전한 절이므로 장소를 받는 관계부사 where.",
       "① 주격 관계대명사 that ④ be covered in(수동) ⑤ 사역동사 make + 목적어 + 동사원형(dry up) 모두 옳다."]},
@@ -762,7 +766,7 @@ function ch2mcq(it,i){
   const id="cg"+i;
   const o=it.opts.map((t,k)=>`<div class="ch2-opt" data-k="${k}" onclick="ch2pick('${id}',${k},${it.multi?1:0})"><span class="omk">${k+1}</span><span>${t}</span></div>`).join("");
   return `<div class="ch2-card" id="${id}"><div class="ch2-qhead"><div class="ch2-qnum">${i+1}</div><div class="ch2-qask">${it.ask}</div></div>
-    <div class="ch2-passage" lang="en">${it.passage}</div>
+    ${it.passage?`<div class="ch2-passage" lang="en">${it.passage}</div>`:""}
     <div class="ch2-opts">${o}</div><div class="ch2-expl" id="${id}x"></div></div>`;
 }
 function ch2write(it,i){
